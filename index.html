@@ -587,3 +587,110 @@
             }
           };
       
+      document.getElementById("resetStitch").onclick = () => {
+        picked = [];
+        const warn = view.querySelector('p[data-warn="stitch"]');
+        if (warn) warn.remove();
+        renderStitch();
+      };
+
+      renderStitch();
+    }
+
+    function renderPhase4() {
+      setPill("Fase 4/5 • Eco na Estrada");
+      const pairs = ["✨", "💖", "🌙"];
+      const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+      let open = [];
+      let matched = 0;
+      let lock = false;
+
+      view.innerHTML = `
+        <h2>Fase 4 — Eco na Estrada</h2>
+        <p>Encontre os 3 pares para desbloquear a memória e ir para o final.</p>
+        <div class="hud"><span id="hud4">Pares: 0/3</span></div>
+        <div class="memory-grid" id="memGrid"></div>
+        <div id="rewardArea"></div>
+      `;
+
+      const grid = document.getElementById("memGrid");
+      deck.forEach((sym) => {
+        const btn = document.createElement("button");
+        btn.className = "card-btn";
+        btn.textContent = "?";
+        btn.onclick = () => {
+          if (lock || btn.classList.contains("revealed") || open.includes(btn)) return;
+          btn.textContent = sym;
+          btn.classList.add("revealed");
+          open.push(btn);
+
+          if (open.length === 2) {
+            lock = true;
+            const [a, b] = open;
+            if (a.textContent === b.textContent) {
+              matched++;
+              document.getElementById("hud4").textContent = `Pares: ${matched}/3`;
+              open = [];
+              lock = false;
+              if (matched === pairs.length) {
+                renderReward(4, renderPhase5);
+              }
+            } else {
+              setTimeout(() => {
+                a.textContent = "?";
+                b.textContent = "?";
+                a.classList.remove("revealed");
+                b.classList.remove("revealed");
+                open = [];
+                lock = false;
+              }, 600);
+            }
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderPhase5() {
+      setPill("Fase 5/5 • Encerramento");
+      view.innerHTML = `
+        <h2>Fase 5 — O Pedido Final</h2>
+        <p>${esc(state.p1.name)} e ${esc(state.p2.name)} chegaram ao fim da jornada.</p>
+        <div class="letter-box">Para ${esc(state.p2.name)},
+
+Obrigado por cada fase, cada riso e cada memória que virou estrela por aqui.
+Quer continuar escrevendo os próximos capítulos comigo?</div>
+        <div class="choice-arena" id="arena">
+          <button class="btn" id="btnYes">Sim, sempre 💖</button>
+          <button class="btn secondary" id="btnNo">Não</button>
+        </div>
+        <div id="finalMsg"></div>
+      `;
+
+      const arena = document.getElementById("arena");
+      const btnNo = document.getElementById("btnNo");
+      const dodge = () => {
+        const maxX = Math.max(20, arena.clientWidth - btnNo.offsetWidth - 24);
+        const maxY = Math.max(20, arena.clientHeight - btnNo.offsetHeight - 24);
+        const x = Math.random() * maxX - maxX / 2;
+        const y = Math.random() * maxY - maxY / 2;
+        btnNo.style.transform = `translate(${x}px, ${y}px)`;
+      };
+      btnNo.onpointerenter = dodge;
+      btnNo.onclick = dodge;
+
+      document.getElementById("btnYes").onclick = () => {
+        document.getElementById("finalMsg").innerHTML = `
+          <div class="reward-modal">
+            <h3>✨ Jornada concluída!</h3>
+            <p>Todas as memórias foram guardadas.</p>
+            <button class="btn secondary" id="backStart">Recomeçar</button>
+          </div>`;
+        document.getElementById("backStart").onclick = () => renderCustomize();
+      };
+    }
+
+    renderCustomize();
+  </script>
+</body>
+</html>
