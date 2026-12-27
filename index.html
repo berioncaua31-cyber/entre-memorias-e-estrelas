@@ -562,40 +562,56 @@
       const slotsEl = document.getElementById("slots");
       const poolEl = document.getElementById("pool");
 
-      function renderStitch() {
-        slotsEl.innerHTML = parts.map((_, i) => `<div class="chip">${esc(picked[i] || "___")}</div>`).join("");
-        poolEl.innerHTML = "";
-        shuffled.forEach((txt) => {
-          const used = picked.filter(x => x === txt).length >= parts.filter(x => x === txt).length;
-          const b = document.createElement("button");
-          b.className = "chip";
-          b.textContent = txt;
-          b.disabled = used || picked.length === parts.length;
-          b.style.opacity = b.disabled ? "0.4" : "1";
-          b.onclick = () => {
-            picked.push(txt);
-            renderStitch();
-            if (picked.length === parts.length) {
-              if (picked.every((v, i) => v === parts[i])) {
-                renderReward(3, renderPhase4);
-              } else {
-                const warn = view.querySelector('p[data-warn="stitch"]');
-                if (!warn) {
-                  slotsEl.insertAdjacentHTML("afterend", `<p data-warn="stitch" style="color:#ff7eb6">Quase! Tente de novo.</p>`);
-                }
-              }
-            }
-          };
-      
-      document.getElementById("resetStitch").onclick = () => {
-        picked = [];
-        const warn = view.querySelector('p[data-warn="stitch"]');
-        if (warn) warn.remove();
-        renderStitch();
-      };
+     function renderStitch() {
+  slotsEl.innerHTML = parts.map((_, i) =>
+    `<div class="chip">${esc(picked[i] || "___")}</div>`
+  ).join("");
 
+  poolEl.innerHTML = "";
+
+  shuffled.forEach((txt) => {
+    const used = picked.filter(x => x === txt).length >=
+      parts.filter(x => x === txt).length;
+
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = txt;
+    b.disabled = used || picked.length === parts.length;
+    b.style.opacity = b.disabled ? "0.4" : "1";
+
+    b.onclick = () => {
+      picked.push(txt);
       renderStitch();
-    }
+
+      if (picked.length === parts.length) {
+        if (picked.every((v, i) => v === parts[i])) {
+          renderReward(3, renderPhase4);
+        } else {
+          const warn = view.querySelector('p[data-warn="stitch"]');
+
+          if (!warn) {
+            slotsEl.insertAdjacentHTML(
+              "afterend",
+              `<p data-warn="stitch" style="color:#ff7eb6">Quase! Tente de novo.</p>`
+            );
+          }
+        }
+      }
+    };
+
+    poolEl.appendChild(b);
+  });
+}
+
+document.getElementById("resetStitch").onclick = () => {
+  picked = [];
+  const warn = view.querySelector('p[data-warn="stitch"]');
+  if (warn) warn.remove();
+  renderStitch();
+};
+
+renderStitch();
+}
 
     function renderPhase4() {
       setPill("Fase 4/5 • Eco na Estrada");
