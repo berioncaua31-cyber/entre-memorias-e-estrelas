@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Entre Memórias e Estrelas</title>
+  <style>
+    :root {
+      --bg-1: #0b0d21;
+      --bg-2: #1d1538;
+      --card: rgba(24, 21, 48, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f7f4ff;
+      --muted: #c8c1e6;
+      --accent: #ff7eb6;
+      --accent-2: #ffd166;
+      --ok: #5be3a8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #271b4d 0%, var(--bg-1) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    }
+
+    h1, h2, h3 { margin: 0 0 10px; }
+    p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .char-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .avatar-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 10px 0 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+
+    input[type="text"], select, input[type="color"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 9, 24, 0.75);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input[type="color"] { height: 42px; padding: 4px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      color: #160c26;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.secondary {
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090b1a;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .reward-modal {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .reward-modal img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 12px;
+      object-fit: contain;
+      margin: 8px auto 12px;
+      display: block;
+      background: #000;
+    }
+
+    .stitch-pool, .stitch-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .chip {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .card-btn {
+      height: 86px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .card-btn.revealed { background: rgba(255,126,182,0.22); }
+
+    .letter-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,209,102,0.35);
+      border-radius: 18px;
+      padding: 20px;
+      line-height: 1.65;
+      font-size: 1.03rem;
+      white-space: pre-line;
+    }
+
+    .choice-arena {
+      position: relative;
+      min-height: 170px;
+      margin-top: 18px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    #btnNo {
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .touch-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">✨ Entre Memórias e Estrelas</div>
+      <div class="pill" id="phasePill">Customização</div>
+    </header>
+
+    <main class="panel" id="view"></main>
+  </div>
+
+  <script>
+    const PHOTOS = [
+      { file: "1000068626.jpg", caption: "Fase 1 — Chuva de Corações" },
+      { file: "1000075047.jpg", caption: "Fase 2 — Constelação da Dupla" },
+      { file: "1000075061.jpg", caption: "Fase 3 — Costura de Recados" },
+      { file: "1000076610.jpg", caption: "Fase 4 — Eco na Estrada" }
+    ];
+
+    const state = {
+      p1: { name: "Você", hair: "#2b1d16", outfit: "#ff7eb6", acc: "glasses" },
+      p2: { name: "Amor", hair: "#1a1412", outfit: "#6ec6ff", acc: "bow" },
+      phase: 0, // 0: custom, 1..4: minigames, 5: boss, 6: letter
+      unlocked: [false, false, false, false]
+    };
+
+    const view = document.getElementById("view");
+    const phasePill = document.getElementById("phasePill");
+
+    function avatarSVG(p) {
+      const acc = p.acc === "glasses"
+        ? `<circle cx="34" cy="36" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="56" cy="36" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="42" y1="36" x2="48" y2="36" stroke="#fff" stroke-width="2.5"/>`
+        : p.acc === "bow"
+          ? `<path d="M35 16 L45 22 L35 28 Z M55 16 L45 22 L55 28 Z" fill="#ffd166"/><circle cx="45" cy="22" r="3" fill="#ff7eb6"/>`
+          : `<path d="M30 18 L45 9 L60 18 Z" fill="#ffd166"/>`;
+      return `
+        <svg width="90" height="96" viewBox="0 0 90 96" aria-label="${p.name}">
+          <path d="M18 92 C18 68, 72 68, 72 92 Z" fill="${p.outfit}"/>
+          <circle cx="45" cy="38" r="21" fill="#ffd8c2"/>
+          <path d="M24 36 C24 14, 66 14, 66 36 C66 28, 56 24, 45 24 C34 24, 24 28, 24 36 Z" fill="${p.hair}"/>
+          ${acc}
+          <circle cx="37" cy="40" r="2.4" fill="#222"/>
+          <circle cx="53" cy="40" r="2.4" fill="#222"/>
+          <path d="M39 49 Q45 55 51 49" fill="none" stroke="#a84a63" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function setPill(text) {
+      phasePill.textContent = text;
+    }
+
+    function renderCustomize() {
+      state.phase = 0;
+      setPill("Customização");
+      view.innerHTML = `
+        <h2>Crie a dupla</h2>
+        <p>Coloque os nomes e personalize o visual antes de começar a jornada por fases.</p>
+        <div class="avatar-row">
+          <div style="text-align:center">${avatarSVG(state.p1)}<div id="lbl1">${esc(state.p1.name)}</div></div>
+          <div style="text-align:center">${avatarSVG(state.p2)}<div id="lbl2">${esc(state.p2.name)}</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="char-box">
+            <h3>Personagem 1</h3>
+            <label>Nome</label>
+            <input type="text" id="n1" value="${esc(state.p1.name)}" maxlength="18" />
+            <label>Cor do cabelo</label>
+            <input type="color" id="h1" value="${state.p1.hair}" />
+            <label>Cor da roupa</label>
+            <input type="color" id="o1" value="${state.p1.outfit}" />
+            <label>Acessório</label>
+            <select id="a1">
+              <option value="glasses" ${state.p1.acc==="glasses"?"selected":""}>Óculos</option>
+              <option value="bow" ${state.p1.acc==="bow"?"selected":""}>Laço</option>
+              <option value="crown" ${state.p1.acc==="crown"?"selected":""}>Coroa</option>
+            </select>
+          </div>
+          <div class="char-box">
+            <h3>Personagem 2</h3>
+            <label>Nome</label>
+            <input type="text" id="n2" value="${esc(state.p2.name)}" maxlength="18" />
+            <label>Cor do cabelo</label>
+            <input type="color" id="h2" value="${state.p2.hair}" />
+            <label>Cor da roupa</label>
+            <input type="color" id="o2" value="${state.p2.outfit}" />
+            <label>Acessório</label>
+            <select id="a2">
+              <option value="bow" ${state.p2.acc==="bow"?"selected":""}>Laço</option>
+              <option value="glasses" ${state.p2.acc==="glasses"?"selected":""}>Óculos</option>
+              <option value="crown" ${state.p2.acc==="crown"?"selected":""}>Coroa</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" id="startBtn">Começar Fase 1 →</button>
+      `;
+
+      const sync = () => {
+        state.p1.name = (document.getElementById("n1").value || "Você").trim();
+        state.p1.hair = document.getElementById("h1").value;
+        state.p1.outfit = document.getElementById("o1").value;
+        state.p1.acc = document.getElementById("a1").value;
+
+        state.p2.name = (document.getElementById("n2").value || "Amor").trim();
+        state.p2.hair = document.getElementById("h2").value;
+        state.p2.outfit = document.getElementById("o2").value;
+        state.p2.acc = document.getElementById("a2").value;
+
+        const boxes = view.querySelectorAll(".avatar-row > div");
+        boxes[0].innerHTML = `${avatarSVG(state.p1)}<div>${esc(state.p1.name)}</div>`;
+        boxes[1].innerHTML = `${avatarSVG(state.p2)}<div>${esc(state.p2.name)}</div>`;
+      };
+
+      view.querySelectorAll("input, select").forEach(el => el.addEventListener("input", sync));
+      document.getElementById("startBtn").onclick = () => renderPhase1();
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderReward(phaseIdx, nextFn) {
+      state.unlocked[phaseIdx - 1] = true;
+      const photo = PHOTOS[phaseIdx - 1];
+      const rewardArea = document.getElementById("rewardArea");
+      rewardArea.innerHTML = `
+        <div class="reward-modal">
+          <h3>💖 Memória desbloqueada!</h3>
+          <p>${esc(photo.caption)} — ${esc(state.p1.name)} & ${esc(state.p2.name)}</p>
+          <img src="${photo.file}" alt="${esc(photo.caption)}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<p style=\\'color:#ffd166\\'>Foto ${esc(photo.file)} não encontrada na pasta do jogo.</p>')" />
+          <button class="btn" id="nextPhaseBtn">Continuar →</button>
+        </div>`;
+      document.getElementById("nextPhaseBtn").onclick = nextFn;
+    }
+
+    function renderPhase1() {
+      setPill("Fase 1/5 • Chuva de Corações");
+      view.innerHTML = `
+        <h2>Fase 1 — Chuva de Corações</h2>
+        <p>Mova ${esc(state.p1.name)} e ${esc(state.p2.name)} para pegar <strong>10 corações</strong> e desviar das nuvens escuras.</p>
+        <div class="hud"><span id="hud1">Corações: 0/10</span><span id="hudLife">Vidas: ♥♥♥</span></div>
+        <div class="canvas-wrap"><canvas id="c1" width="680" height="380"></canvas></div>
+        <div class="touch-controls">
+          <button class="btn secondary" id="left1">←</button>
+          <button class="btn secondary" id="right1">→</button>
+        </div>
+        <div id="rewardArea"></div>
+      `;
+
+      const canvas = document.getElementById("c1");
+      const ctx = canvas.getContext("2d");
+      let px = canvas.width / 2, lives = 3, score = 0, done = false;
+      let moveL = false, moveR = false;
+      const items = [];
+      let spawnTimer = 0;
+
+      const setMove = (dir, val) => { if (dir === "l") moveL = val; else moveR = val; };
+      document.getElementById("left1").onpointerdown = () => setMove("l", true);
+      document.getElementById("left1").onpointerup = document.getElementById("left1").onpointerleave = () => setMove("l", false);
+      document.getElementById("right1").onpointerdown = () => setMove("r", true);
+      document.getElementById("right1").onpointerup = document.getElementById("right1").onpointerleave = () => setMove("r", false);
+
+      canvas.onpointermove = (e) => {
+        const r = canvas.getBoundingClientRect();
+        px = ((e.clientX - r.left) / r.width) * canvas.width;
+      };
+
+      const onKey = (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a") moveL = e.type === "keydown";
+        if (e.key === "ArrowRight" || e.key === "d") moveR = e.type === "keydown";
+      };
+      window.addEventListener("keydown", onKey);
+      window.addEventListener("keyup", onKey);
+
+      function loop() {
+        if (done) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (moveL) px -= 7;
+        if (moveR) px += 7;
+        px = Math.max(40, Math.min(canvas.width - 40, px));
+
+        spawnTimer++;
+        if (spawnTimer % 26 === 0) {
+          items.push({
+            x: 30 + Math.random() * (canvas.width - 60),
+            y: -20,
+            vy: 2.6 + Math.random() * 2.2,
+            bad: Math.random() < 0.28
+          });
+        }
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.vy;
+          ctx.font = "28px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(it.bad ? "⛈️" : "💖", it.x, it.y);
+
+          if (Math.hypot(it.x - px, it.y - (canvas.height - 44)) < 38) {
+            items.splice(i, 1);
+            if (it.bad) {
+              lives--;
+              if (lives <= 0) { lives = 3; score = 0; }
+            } else {
+              score++;
+            }
+            document.getElementById("hud1").textContent = `Corações: ${score}/10`;
+            document.getElementById("hudLife").textContent = `Vidas: ${"♥".repeat(lives)}`;
+            if (score >= 10) {
+              done = true;
+              window.removeEventListener("keydown", onKey);
+              window.removeEventListener("keyup", onKey);
+              renderReward(1, renderPhase2);
+              return;
+            }
+          } else if (it.y > canvas.height + 30) {
+            items.splice(i, 1);
+          }
+        }
+
+        ctx.fillStyle = state.p1.outfit;
+        ctx.beginPath(); ctx.arc(px - 22, canvas.height - 44, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = state.p2.outfit;
+        ctx.beginPath(); ctx.arc(px + 22, canvas.height - 44, 18, 0, Math.PI * 2); ctx.fill();
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function renderPhase2() {
+      setPill("Fase 2/5 • Constelação da Dupla");
+      view.innerHTML = `
+        <h2>Fase 2 — Constelação da Dupla</h2>
+        <p>Toque nas estrelas na ordem de <strong>1 a 6</strong> para revelar a foto ao fundo.</p>
+        <div class="hud"><span id="hud2">Estrelas: 0/6</span></div>
+        <div class="canvas-wrap"><canvas id="c2" width="680" height="380"></canvas></div>
+        <div id="rewardArea"></div>
+      `;
+
+      const canvas = document.getElementById("c2");
+      const ctx = canvas.getContext("2d");
+      const stars = [
+        { x: 110, y: 260 }, { x: 200, y: 140 }, { x: 320, y: 210 },
+        { x: 430, y: 110 }, { x: 530, y: 230 }, { x: 600, y: 130 }
+      ];
+      let nextIdx = 0, done = false;
+      const bgImg = new Image();
+      bgImg.src = PHOTOS[1].file;
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.filter = `blur(${Math.max(0, 18 - nextIdx * 3.5)}px)`;
+        ctx.globalAlpha = 0.25 + nextIdx * 0.12;
+        if (bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        if (nextIdx > 0) {
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(stars[0].x, stars[0].y);
+          for (let i = 1; i < nextIdx; i++) ctx.lineTo(stars[i].x, stars[i].y);
+          ctx.stroke();
+        }
+
+        stars.forEach((s, i) => {
+          ctx.fillStyle = i < nextIdx ? "#5be3a8" : (i === nextIdx ? "#ffd166" : "#ffffff");
+          ctx.beginPath(); ctx.arc(s.x, s.y, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#120d24";
+          ctx.font = "bold 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(i + 1), s.x, s.y);
+        });
+      }
+
+      canvas.onclick = (e) => {
+        if (done) return;
+        const r = canvas.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * canvas.width;
+        const y = ((e.clientY - r.top) / r.height) * canvas.height;
+        const target = stars[nextIdx];
+        if (Math.hypot(x - target.x, y - target.y) < 34) {
+          nextIdx++;
+          document.getElementById("hud2").textContent = `Estrelas: ${nextIdx}/6`;
+          draw();
+          if (nextIdx === stars.length) {
+            done = true;
+            renderReward(2, renderPhase3);
+          }
+        }
+      };
+
+      bgImg.onload = draw;
+      draw();
+    }
+
+    function renderPhase3() {
+      setPill("Fase 3/5 • Costura de Recados");
+      const parts = ["Cada instante", "ao seu lado", "vira história", "que eu guardo."];
+      const shuffled = [...parts].sort(() => Math.random() - 0.5);
+      let picked = [];
+
+      view.innerHTML = `
+        <h2>Fase 3 — Costura de Recados</h2>
+        <p>Monte o recado na ordem certa tocando nos retalhos.</p>
+        <div class="stitch-slots" id="slots"></div>
+        <div class="stitch-pool" id="pool"></div>
+        <button class="btn secondary" id="resetStitch">Desfazer</button>
+        <div id="rewardArea"></div>
+      `;
+
+      const slotsEl = document.getElementById("slots");
+      const poolEl = document.getElementById("pool");
+
+      function renderStitch() {
+        slotsEl.innerHTML = parts.map((_, i) => `<div class="chip">${esc(picked[i] || "___")}</div>`).join("");
+        poolEl.innerHTML = "";
+        shuffled.forEach((txt, idx) => {
+          const used = picked.filter(x => x === txt).length >= parts.filter(x => x === txt).length;
+          const b = document.createElement("button");
+          b.className = "chip";
+          b.textContent = txt;
+          b.disabled = used || picked.length === parts.length;
+          b.style.opacity = b.disabled ? "0.4" : "1";
+          b.onclick = () => {
+            picked.push(txt);
+            renderStitch();
+            if (picked.length === parts.length) {
+              if (picked.every((v, i) => v === parts[i])) {
+                renderReward(3, renderPhase4);
+              } else {
+                slotsEl.insertAdjacentHTML("afterend", `<p style="color:#ff7eb6">Quase! Tente de novo.</p>`);
+              }
+            }
+          };
+          poolEl.appendChild(b);
+        });
+      }
+
+      document.getElementById("resetStitch")
